@@ -1,50 +1,58 @@
-import { Text, View, Button, TextInput, ScrollView } from 'react-native';
+import { Text, View, Button, TextInput, FlatList, StatusBar } from 'react-native';
 import { useState } from 'react';
 import './global.css';
-import { event } from 'react-native/types_generated/Libraries/Animated/AnimatedExports';
+import GoalInput from 'components/goal-input';
+import GoalItem from 'components/goal-item';
 
+type goals_type = {
+    text: string,
+    id: string
+  }
 
 export default function App() {
   const [input_text, set_input_text] = useState('')
-  const [goals, set_goals] = useState<string[]>([])
+  const [goals, set_goals] = useState<goals_type[]>([])
+  const [modal_visibility, set_modal_visibility] = useState(false)
 
-  const handle_input = (text: event) => {
+  const handle_input = (text: string) => {
     set_input_text(text)
   }
 
   const handle_add_goal_btn = () => {
-    set_goals(prev => [...prev, input_text])
-    // set_input_text('') 
+    set_goals(prev => [...prev, {text: input_text, id: Math.random().toString()}])
+    set_modal_visibility(false)
   }
 
   return (
     <View className="flex-1 items-start gap-4 items-center px-4">
-      <View className="w-full flex-row items-center gap-4 border-b py-12">
-        <TextInput 
-          placeholder="Your course goal"
-          className="border b-gray-500 p-4 w-[75%]"
-          value={input_text}
-          onChangeText={handle_input}
+      <StatusBar  backgroundColor={'#fff'}/>
+      <Button  title='Add Task'
+        onPress={() => {
+          set_modal_visibility(!modal_visibility)
+        }}
+        
+      />
+      <GoalInput 
+        input_text={input_text}  
+        handle_input={handle_input}
+        handle_add_goal_btn={handle_add_goal_btn}
+        visible={modal_visibility}
+      />
+      {
+        goals.length > 0 ? 
+        <FlatList 
+          className='w-full'
+          contentContainerClassName='gap-4'
+          data={goals}
+          renderItem={(item_data,) => 
+            <GoalItem item={item_data.item.text} />
+          }
+          keyExtractor={item => item.id}
+          alwaysBounceVertical
         />
-        <Button 
-          title='Add goal'
-          onPress={handle_add_goal_btn}
-        />
-      </View>
-      <ScrollView 
-      alwaysBounceVertical={false}
-      className="w-full"
-      contentContainerClassName="gap-4">
-        {goals.length > 0 ? (
-          goals.map(goal => 
-            <View key={goal} className="rounded-lg p-2 bg-blue-500">
-              <Text className="text-white">
-                {goal}
-              </Text>
-            </View>
-          )
-        ) : (<Text className='text-left'>...List of goals</Text>)}
-      </ScrollView>
+        : 
+        <Text className='text-left'>...List of goals</Text>
+      }
     </View>
   );
 }

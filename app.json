@@ -2,8 +2,8 @@
   "expo": {
     "name": "RNCourse",
     "slug": "RNCourse",
+    "backgroundColor": "#2596be",
     "version": "1.0.0",
-
     "web": {
       "favicon": "./assets/favicon.png"
     },
