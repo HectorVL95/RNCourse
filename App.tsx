@@ -1,4 +1,4 @@
-import { Text, View, Button, FlatList, StatusBar } from 'react-native';
+import { Text, View, Button, FlatList, StatusBar, Pressable } from 'react-native';
 import { useState } from 'react';
 import './global.css';
 import GoalInput from 'components/goal-input';
@@ -22,6 +22,10 @@ export default function App() {
   const handle_add_goal_btn = () => {
     set_goals(prev => [...prev, {text: input_text, id: Math.random().toString()}])
     set_modal_visibility(false)
+  }
+
+  const remove_goal = (item_id:string) => {
+    set_goals(prev => prev.filter(item => item.id !== item_id) )
   }
 
   return (
@@ -48,7 +52,14 @@ export default function App() {
             contentContainerClassName='gap-4'
             data={goals}
             renderItem={(item_data,) => 
-              <GoalItem item={item_data.item.text} />
+          <Pressable 
+            onPress={() => {
+              remove_goal(item_data.item.id)
+
+            }}
+          >
+            <GoalItem item={item_data.item.text} />
+          </Pressable>
             }
             keyExtractor={item => item.id}
             alwaysBounceVertical
