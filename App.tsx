@@ -1,8 +1,9 @@
-import { Text, View, Button, TextInput, FlatList, StatusBar } from 'react-native';
+import { Text, View, Button, FlatList, StatusBar } from 'react-native';
 import { useState } from 'react';
 import './global.css';
 import GoalInput from 'components/goal-input';
 import GoalItem from 'components/goal-item';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type goals_type = {
     text: string,
@@ -24,35 +25,38 @@ export default function App() {
   }
 
   return (
-    <View className="flex-1 items-start gap-4 items-center px-4">
+    <SafeAreaView className='flex-1'>
       <StatusBar  backgroundColor={'#fff'}/>
-      <Button  title='Add Task'
-        onPress={() => {
-          set_modal_visibility(!modal_visibility)
-        }}
-        
-      />
-      <GoalInput 
-        input_text={input_text}  
-        handle_input={handle_input}
-        handle_add_goal_btn={handle_add_goal_btn}
-        visible={modal_visibility}
-      />
-      {
-        goals.length > 0 ? 
-        <FlatList 
-          className='w-full'
-          contentContainerClassName='gap-4'
-          data={goals}
-          renderItem={(item_data,) => 
-            <GoalItem item={item_data.item.text} />
-          }
-          keyExtractor={item => item.id}
-          alwaysBounceVertical
+      <View className="flex-1 items-start gap-4 items-center px-4 py-8">
+        <Button  title='Add Task'
+          onPress={() => {
+            set_modal_visibility(!modal_visibility)
+          }}
+          
         />
-        : 
-        <Text className='text-left'>...List of goals</Text>
-      }
-    </View>
+        <GoalInput 
+          input_text={input_text}  
+          handle_input={handle_input}
+          handle_add_goal_btn={handle_add_goal_btn}
+          visible={modal_visibility}
+          set_visible={set_modal_visibility}
+        />
+        {
+          goals.length > 0 ? 
+          <FlatList 
+            className='w-full'
+            contentContainerClassName='gap-4'
+            data={goals}
+            renderItem={(item_data,) => 
+              <GoalItem item={item_data.item.text} />
+            }
+            keyExtractor={item => item.id}
+            alwaysBounceVertical
+          />
+          : 
+          <Text className='text-left text-white'>There are no goals.....</Text>
+        }
+      </View>
+    </SafeAreaView>
   );
 }
